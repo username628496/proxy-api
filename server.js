@@ -11,6 +11,9 @@ const PROXY_HOST = process.env.PROXY_HOST;
 const PROXY_PORT = process.env.PROXY_PORT;
 const API_SECRET = process.env.API_SECRET;
 
+const proxyUrl = `http://${PROXY_USER}:${PROXY_PASS}@${PROXY_HOST}:${PROXY_PORT}`;
+const agent = new HttpsProxyAgent(proxyUrl);
+
 app.get('/check', async (req, res) => {
   const secret = req.headers['x-api-secret'];
   if (API_SECRET && secret !== API_SECRET) {
@@ -23,10 +26,6 @@ app.get('/check', async (req, res) => {
   }
 
   try {
-    const sessionId = Math.random().toString(36).substring(7);
-    const proxyUrl = `http://${PROXY_USER}-session-${sessionId}:${PROXY_PASS}@${PROXY_HOST}:${PROXY_PORT}`;
-    const agent = new HttpsProxyAgent(proxyUrl);
-
     const response = await fetch(targetUrl, {
       agent,
       redirect: 'follow',
